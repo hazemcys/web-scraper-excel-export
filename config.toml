@@ -1,0 +1,93 @@
+# Scraper configuration: every URL, selector and delay lives here.
+# Edit this file to point the scraper at another site; scrape.py does not change.
+
+base_url = "https://webscraper.io"
+
+# Product categories scraped for every case (paths appended to each case's start path).
+categories = ["computers/laptops", "computers/tablets", "phones/touch"]
+
+[output]
+dir = "output"
+excel_file = "ecommerce_products.xlsx"
+video_dir = "videos"
+
+[browser]
+headless = true
+navigation_timeout_ms = 30000
+action_timeout_ms = 10000
+viewport = { width = 1366, height = 900 }
+# Third-party trackers are blocked: faster, and nothing is sent to analytics hosts.
+block_url_substrings = ["googletagmanager", "google-analytics", "termly.io", "doubleclick"]
+user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0 Safari/537.36"
+
+[record]
+# Used with --record: visible browser, slowed down so the video is watchable.
+slow_mo_ms = 150
+video_size = { width = 1280, height = 800 }
+# Cap the work per case so each demo video stays short (null-equivalent: 0 = no cap).
+max_categories = 1
+max_detail_products = 5
+
+[delays]
+# Random pause (seconds) between actions, to be polite to the server.
+min_s = 0.4
+max_s = 1.2
+# How long to wait for new products after a click before giving up.
+wait_new_items_ms = 6000
+# Infinite scroll: wait this long after each scroll, and stop after this many
+# scrolls in a row that load nothing.
+scroll_wait_ms = 3000
+scroll_idle_rounds = 2
+
+[retry]
+# Extra attempts after a timeout (1 = one retry).
+attempts = 1
+backoff_s = 2.0
+
+# ---- Selectors shared by listing pages ----
+[selectors.listing]
+# Badge with the site's own product total ("117 items"), used to verify row counts.
+item_count = "p.item-count"
+card = "div.thumbnail"
+title = "a.title"            # full name is in the title attribute; text is truncated
+price = ".price"
+description = ".description"
+review_count = ".review-count [itemprop=reviewCount]"
+rating_star = ".ratings .ws-icon-star"
+
+# ---- Case 1: "Load more" button ----
+[cases.load_more]
+start_path = "/test-sites/e-commerce/more/"
+load_more_button = "a.ecomerce-items-scroll-more"
+
+# ---- Case 2: infinite scroll ----
+[cases.infinite_scroll]
+start_path = "/test-sites/e-commerce/scroll/"
+
+# ---- Case 3: AJAX pagination (URL never changes) ----
+[cases.ajax]
+start_path = "/test-sites/e-commerce/ajax/"
+next_button = "button.next"
+active_page = "button.page.active"
+
+# ---- Case 4: product detail pages ----
+[cases.details]
+# Product links are collected from the classic paginated site, then each product page is opened.
+start_path = "/test-sites/e-commerce/static/"
+next_page_link = "ul.pagination a.next"
+# 0 = open every product found
+max_products = 0
+
+[selectors.detail]
+title = ".caption .title"
+price = ".caption .price [itemprop=price]"
+# After an option is clicked the site re-renders the price as plain text in this element.
+option_price = ".caption .price"
+currency = ".caption [itemprop=priceCurrency]"
+description = ".caption .description"
+review_count = ".ratings [itemprop=reviewCount]"
+rating_star = ".ratings .ws-icon-star"
+image = "img[itemprop=image]"
+color_select = "select[aria-label=color]"
+swatch_label = "label.memory"
+swatch_button = ".swatches button.swatch"
